@@ -1,0 +1,89 @@
+{
+  "common": {
+    "appName": "Khalasny",
+    "loading": "Loading...",
+    "error": "Something went wrong",
+    "retry": "Retry",
+    "cancel": "Cancel",
+    "save": "Save",
+    "back": "Back",
+    "next": "Next",
+    "done": "Done",
+    "yes": "Yes",
+    "no": "No",
+    "confirm": "Confirm",
+    "edit": "Edit",
+    "delete": "Delete",
+    "search": "Search",
+    "all": "All"
+  },
+  "auth": {
+    "phoneLabel": "Phone Number",
+    "phonePlaceholder": "01XXXXXXXXX",
+    "passwordLabel": "Password",
+    "passwordPlaceholder": "Enter password",
+    "nameLabel": "Full Name",
+    "namePlaceholder": "Enter your name",
+    "roleLabel": "I am a",
+    "roleCustomer": "Customer",
+    "roleTasker": "Tasker",
+    "loginTitle": "Welcome back",
+    "loginSubtitle": "Sign in to your account",
+    "loginButton": "Sign In",
+    "signupTitle": "Create account",
+    "signupSubtitle": "Join Khalasny today",
+    "signupButton": "Create Account",
+    "verifyTitle": "Verify your number",
+    "verifySubtitle": "Enter the 6-digit code sent to {{phone}}",
+    "otpPlaceholder": "------",
+    "verifyButton": "Verify",
+    "resendCode": "Resend code",
+    "noAccount": "Don't have an account?",
+    "haveAccount": "Already have an account?",
+    "signupLink": "Sign up",
+    "loginLink": "Sign in"
+  },
+  "home": {
+    "title": "Find a Tasker",
+    "searchPlaceholder": "Search by name or area",
+    "noResults": "No taskers found",
+    "filterBy": "Filter by trade"
+  },
+  "trades": {
+    "plumbing": "Plumbing",
+    "electrical": "Electrical",
+    "carpentry": "Carpentry",
+    "cleaning": "Cleaning",
+    "ac": "AC Repair",
+    "painting": "Painting"
+  },
+  "booking": {
+    "title": "My Bookings",
+    "newBooking": "New Booking",
+    "description": "Describe the job",
+    "address": "Address",
+    "paymentMethod": "Payment Method",
+    "cash": "Cash",
+    "online": "Online",
+    "statusRequested": "Requested",
+    "statusConfirmed": "Confirmed",
+    "statusInProgress": "In Progress",
+    "statusCompleted": "Completed",
+    "statusCancelled": "Cancelled",
+    "noBookings": "No bookings yet"
+  },
+  "tasker": {
+    "rating": "Rating",
+    "reviews": "Reviews",
+    "jobsDone": "Jobs Done",
+    "priceRange": "EGP {{min}} – {{max}}",
+    "bookNow": "Book Now",
+    "area": "Area"
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "arabic": "Arabic",
+    "english": "English"
+  }
+}

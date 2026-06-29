@@ -1,0 +1,89 @@
+{
+  "common": {
+    "appName": "خلصني",
+    "loading": "جاري التحميل...",
+    "error": "حدث خطأ",
+    "retry": "إعادة المحاولة",
+    "cancel": "إلغاء",
+    "save": "حفظ",
+    "back": "رجوع",
+    "next": "التالي",
+    "done": "تم",
+    "yes": "نعم",
+    "no": "لا",
+    "confirm": "تأكيد",
+    "edit": "تعديل",
+    "delete": "حذف",
+    "search": "بحث",
+    "all": "الكل"
+  },
+  "auth": {
+    "phoneLabel": "رقم الهاتف",
+    "phonePlaceholder": "01XXXXXXXXX",
+    "passwordLabel": "كلمة المرور",
+    "passwordPlaceholder": "أدخل كلمة المرور",
+    "nameLabel": "الاسم الكامل",
+    "namePlaceholder": "أدخل اسمك",
+    "roleLabel": "أنا",
+    "roleCustomer": "عميل",
+    "roleTasker": "حرفي",
+    "loginTitle": "أهلاً بعودتك",
+    "loginSubtitle": "سجّل دخولك إلى حسابك",
+    "loginButton": "تسجيل الدخول",
+    "signupTitle": "إنشاء حساب",
+    "signupSubtitle": "انضم إلى خلصني اليوم",
+    "signupButton": "إنشاء الحساب",
+    "verifyTitle": "تحقق من رقمك",
+    "verifySubtitle": "أدخل الكود المكوّن من 6 أرقام المُرسَل إلى {{phone}}",
+    "otpPlaceholder": "------",
+    "verifyButton": "تحقق",
+    "resendCode": "إعادة إرسال الكود",
+    "noAccount": "ليس لديك حساب؟",
+    "haveAccount": "لديك حساب بالفعل؟",
+    "signupLink": "سجّل الآن",
+    "loginLink": "تسجيل الدخول"
+  },
+  "home": {
+    "title": "ابحث عن حرفي",
+    "searchPlaceholder": "ابحث بالاسم أو المنطقة",
+    "noResults": "لا يوجد حرفيون",
+    "filterBy": "فلترة حسب التخصص"
+  },
+  "trades": {
+    "plumbing": "سباكة",
+    "electrical": "كهرباء",
+    "carpentry": "نجارة",
+    "cleaning": "تنظيف",
+    "ac": "تكييف",
+    "painting": "دهانات"
+  },
+  "booking": {
+    "title": "حجوزاتي",
+    "newBooking": "حجز جديد",
+    "description": "صف العمل المطلوب",
+    "address": "العنوان",
+    "paymentMethod": "طريقة الدفع",
+    "cash": "كاش",
+    "online": "أونلاين",
+    "statusRequested": "مطلوب",
+    "statusConfirmed": "مؤكد",
+    "statusInProgress": "قيد التنفيذ",
+    "statusCompleted": "مكتمل",
+    "statusCancelled": "ملغي",
+    "noBookings": "لا توجد حجوزات بعد"
+  },
+  "tasker": {
+    "rating": "التقييم",
+    "reviews": "التقييمات",
+    "jobsDone": "الأعمال المنجزة",
+    "priceRange": "{{min}} – {{max}} جنيه",
+    "bookNow": "احجز الآن",
+    "area": "المنطقة"
+  },
+  "settings": {
+    "title": "الإعدادات",
+    "language": "اللغة",
+    "arabic": "العربية",
+    "english": "الإنجليزية"
+  }
+}
