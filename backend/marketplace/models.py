@@ -70,6 +70,19 @@ class Booking(models.Model):
     )
     payment_method = models.CharField(max_length=10, choices=PaymentMethod.choices)
     quoted_price = models.PositiveIntegerField(null=True, blank=True, help_text="Price in EGP")
+
+    class PaymentStatus(models.TextChoices):
+        NOT_REQUIRED = "not_required", "Not Required"
+        PENDING = "pending", "Pending"
+        PAID = "paid", "Paid"
+
+    payment_status = models.CharField(
+        max_length=20,
+        choices=PaymentStatus.choices,
+        default=PaymentStatus.NOT_REQUIRED,
+    )
+    paymob_order_id = models.CharField(max_length=100, blank=True)
+
     is_disputed = models.BooleanField(default=False)
     dispute_note = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)

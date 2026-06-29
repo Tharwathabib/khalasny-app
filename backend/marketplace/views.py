@@ -95,6 +95,7 @@ class BookingStatusView(APIView):
         self.check_object_permissions(request, booking)
         return booking, None
 
+    @transaction.atomic
     def patch(self, request, pk):
         booking, err = self.get_object(pk, request)
         if err:
@@ -111,6 +112,14 @@ class BookingStatusView(APIView):
         if data.get("quoted_price") is not None:
             booking.quoted_price = data["quoted_price"]
         booking.save(update_fields=["status", "quoted_price", "updated_at"])
+
+        # Record cash commission when a cash job completes
+        if (
+            data["status"] == Booking.Status.COMPLETED
+            and booking.payment_method == Booking.PaymentMethod.CASH
+        ):
+            from payments.commission import record_cash_commission
+            record_cash_commission(booking)
 
         return Response(BookingListSerializer(booking).data)
 

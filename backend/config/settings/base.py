@@ -26,9 +26,18 @@ INSTALLED_APPS = [
     # local
     "accounts",
     "marketplace",
+    "payments",
 ]
 
 AUTH_USER_MODEL = "accounts.User"
+
+# ── Payments ───────────────────────────────────────────────────────────────────
+PAYMOB_API_KEY = env("PAYMOB_API_KEY", default="")
+PAYMOB_HMAC_SECRET = env("PAYMOB_HMAC_SECRET", default="")
+PAYMOB_INTEGRATION_ID = env("PAYMOB_INTEGRATION_ID", default="")
+COMMISSION_PERCENT = env.int("COMMISSION_PERCENT", default=17)
+COMMISSION_SUSPENSION_THRESHOLD_EGP = env.int("COMMISSION_SUSPENSION_THRESHOLD_EGP", default=500)
+PAYMENT_PROVIDER = env("PAYMENT_PROVIDER", default="fake")
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
