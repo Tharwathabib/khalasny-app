@@ -81,6 +81,8 @@ class BookingListCreateView(APIView):
         serializer = BookingCreateSerializer(data=request.data, context={"request": request})
         serializer.is_valid(raise_exception=True)
         booking = serializer.save()
+        from notifications.tasks import notify_tasker_new_booking
+        notify_tasker_new_booking.delay(booking.pk)
         return Response(BookingListSerializer(booking).data, status=status.HTTP_201_CREATED)
 
 
@@ -121,6 +123,9 @@ class BookingStatusView(APIView):
             from payments.commission import record_cash_commission
             record_cash_commission(booking)
 
+        from notifications.tasks import notify_party_status_change
+        notify_party_status_change.delay(booking.pk, data["status"])
+
         return Response(BookingListSerializer(booking).data)
 
 
@@ -158,5 +163,8 @@ class BookingReviewView(APIView):
         profile.rating_count += 1
         profile.jobs_completed += 1
         profile.save(update_fields=["rating_sum", "rating_count", "jobs_completed"])
+
+        from notifications.tasks import notify_tasker_review_received
+        notify_tasker_review_received.delay(booking.pk)
 
         return Response(ReviewSerializer(review).data, status=status.HTTP_201_CREATED)

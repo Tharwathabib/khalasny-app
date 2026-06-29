@@ -237,4 +237,6 @@ def test_no_paymob_keys_in_repo():
         capture_output=True, text=True,
         cwd="/Users/tharwathabib/Desktop/Khalasny",
     )
-    assert result.returncode != 0, "Real Paymob key found in repo!"
+    # Exclude matches inside test files (which contain the pattern as a test string)
+    leaks = [ln for ln in result.stdout.splitlines() if "/tests.py:" not in ln]
+    assert not leaks, f"Real Paymob key found in repo! {leaks}"

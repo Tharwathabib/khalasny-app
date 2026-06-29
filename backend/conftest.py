@@ -9,7 +9,15 @@ def disable_throttling(settings):
         "DEFAULT_THROTTLE_CLASSES": [],
         "DEFAULT_THROTTLE_RATES": {},
     }
-    # Clear throttle cache state accumulated by previous requests in this test run
     cache.clear()
     yield
     cache.clear()
+
+
+@pytest.fixture(autouse=True)
+def celery_eager():
+    from config.celery import app as celery_app
+    celery_app.conf.task_always_eager = True
+    celery_app.conf.task_eager_propagates = False
+    yield
+    celery_app.conf.task_always_eager = False

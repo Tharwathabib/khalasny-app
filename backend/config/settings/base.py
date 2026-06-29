@@ -27,6 +27,7 @@ INSTALLED_APPS = [
     "accounts",
     "marketplace",
     "payments",
+    "notifications",
 ]
 
 AUTH_USER_MODEL = "accounts.User"
@@ -38,6 +39,19 @@ PAYMOB_INTEGRATION_ID = env("PAYMOB_INTEGRATION_ID", default="")
 COMMISSION_PERCENT = env.int("COMMISSION_PERCENT", default=17)
 COMMISSION_SUSPENSION_THRESHOLD_EGP = env.int("COMMISSION_SUSPENSION_THRESHOLD_EGP", default=500)
 PAYMENT_PROVIDER = env("PAYMENT_PROVIDER", default="fake")
+
+# ── Celery / Redis ─────────────────────────────────────────────────────────────
+REDIS_URL = env("REDIS_URL", default="redis://localhost:6379/0")
+CELERY_BROKER_URL = REDIS_URL
+CELERY_RESULT_BACKEND = REDIS_URL
+CELERY_ACCEPT_CONTENT = ["json"]
+CELERY_TASK_SERIALIZER = "json"
+CELERY_RESULT_SERIALIZER = "json"
+CELERY_TIMEZONE = "Africa/Cairo"
+
+# ── Notifications ──────────────────────────────────────────────────────────────
+PUSH_BACKEND = env("PUSH_BACKEND", default="console")
+TASKER_RESPONSE_TIMEOUT_MINUTES = env.int("TASKER_RESPONSE_TIMEOUT_MINUTES", default=30)
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
