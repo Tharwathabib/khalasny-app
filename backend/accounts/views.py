@@ -169,4 +169,25 @@ class LoginView(APIView):
         return Response(_issue_tokens(user), status=status.HTTP_200_OK)
 
 
-__all__ = ["SignupView", "VerifyOTPView", "LoginView", "TokenRefreshView"]
+class MeView(APIView):
+    @extend_schema(
+        responses={200: inline_serializer("Me", {
+            "id": serializers.IntegerField(),
+            "phone": serializers.CharField(),
+            "name": serializers.CharField(),
+            "role": serializers.CharField(),
+        })},
+        tags=["auth"],
+        summary="Get current user info",
+    )
+    def get(self, request):
+        user = request.user
+        return Response({
+            "id": user.pk,
+            "phone": user.phone,
+            "name": user.name,
+            "role": user.role,
+        })
+
+
+__all__ = ["SignupView", "VerifyOTPView", "LoginView", "MeView", "TokenRefreshView"]

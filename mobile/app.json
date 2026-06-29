@@ -7,19 +7,35 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "scheme": "khalasny",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#1976D2"
+    },
     "ios": {
-      "supportsTablet": true,
-      "bundleIdentifier": "com.khalasny.app"
+      "supportsTablet": false,
+      "bundleIdentifier": "com.khalasny.app",
+      "buildNumber": "1",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Khalasny uses your location to find nearby taskers.",
+        "NSCameraUsageDescription": "Khalasny uses your camera to upload job photos."
+      },
+      "privacyManifests": {
+        "NSPrivacyAccessedAPITypes": []
+      }
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "backgroundColor": "#1976D2",
+        "foregroundImage": "./assets/android-icon-foreground.png"
       },
       "package": "com.khalasny.app",
-      "predictiveBackGestureEnabled": false
+      "versionCode": 1,
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_NETWORK_STATE"
+      ]
     },
     "web": {
       "bundler": "metro",
@@ -28,7 +44,14 @@
     },
     "plugins": [
       "expo-router",
-      "expo-splash-screen",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#1976D2",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200
+        }
+      ],
       "expo-localization",
       "expo-secure-store"
     ],
@@ -36,7 +59,10 @@
       "typedRoutes": true
     },
     "extra": {
-      "apiUrl": "http://localhost:8000"
+      "apiUrl": "http://localhost:8000",
+      "eas": {
+        "projectId": "YOUR_EAS_PROJECT_ID"
+      }
     }
   }
 }

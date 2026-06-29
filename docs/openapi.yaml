@@ -32,6 +32,21 @@ paths:
               schema:
                 $ref: '#/components/schemas/TokenPair'
           description: ''
+  /api/auth/me/:
+    get:
+      operationId: auth_me_retrieve
+      summary: Get current user info
+      tags:
+      - auth
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+          description: ''
   /api/auth/refresh/:
     post:
       operationId: auth_refresh_create
@@ -462,6 +477,22 @@ components:
       required:
       - password
       - phone
+    Me:
+      type: object
+      properties:
+        id:
+          type: integer
+        phone:
+          type: string
+        name:
+          type: string
+        role:
+          type: string
+      required:
+      - id
+      - name
+      - phone
+      - role
     PatchedBookingStatus:
       type: object
       description: Handles PATCH /api/bookings/{id}/status/

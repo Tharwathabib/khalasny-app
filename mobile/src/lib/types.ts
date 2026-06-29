@@ -66,6 +66,13 @@ export interface CreateBookingPayload {
   payment_method: PaymentMethod;
 }
 
+export interface UserInfo {
+  id: number;
+  phone: string;
+  name: string;
+  role: Role;
+}
+
 export interface TokenPair {
   access: string;
   refresh: string;

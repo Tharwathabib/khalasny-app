@@ -3,6 +3,7 @@ import type {
   LoginPayload,
   SignupPayload,
   TokenPair,
+  UserInfo,
   VerifyOTPPayload,
 } from "./types";
 
@@ -20,4 +21,7 @@ export const authApi = {
     api.post<{ access: string }>("/api/auth/refresh/", {
       refresh: refreshToken,
     }),
+
+  me: (token: string) =>
+    api.get<UserInfo>("/api/auth/me/", token),
 };
