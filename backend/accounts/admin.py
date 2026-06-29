@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 
-from .models import User
+from .models import OTP, User
 
 
 @admin.register(User)
@@ -25,3 +25,11 @@ class UserAdmin(BaseUserAdmin):
             "fields": ("phone", "name", "role", "password1", "password2"),
         }),
     )
+
+
+@admin.register(OTP)
+class OTPAdmin(admin.ModelAdmin):
+    list_display = ("user", "consumed", "attempts", "expires_at", "created_at")
+    list_filter = ("consumed",)
+    search_fields = ("user__phone",)
+    readonly_fields = ("created_at",)

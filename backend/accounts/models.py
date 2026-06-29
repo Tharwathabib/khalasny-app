@@ -3,6 +3,7 @@ import re
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
 from django.core.exceptions import ValidationError
 from django.db import models
+from django.utils import timezone
 
 EGYPTIAN_PHONE_RE = re.compile(r"^01[0125][0-9]{8}$")
 
@@ -62,3 +63,30 @@ class User(AbstractBaseUser, PermissionsMixin):
 
     def __str__(self):
         return f"{self.name} ({self.phone})"
+
+
+class OTP(models.Model):
+    MAX_ATTEMPTS = 5
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="otps")
+    code = models.CharField(max_length=6)
+    expires_at = models.DateTimeField()
+    consumed = models.BooleanField(default=False)
+    attempts = models.PositiveSmallIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "OTP"
+        verbose_name_plural = "OTPs"
+        indexes = [models.Index(fields=["user", "consumed"])]
+
+    def __str__(self):
+        return f"OTP for {self.user.phone} (consumed={self.consumed})"
+
+    @property
+    def is_valid(self):
+        return (
+            not self.consumed
+            and self.attempts < self.MAX_ATTEMPTS
+            and timezone.now() < self.expires_at
+        )
