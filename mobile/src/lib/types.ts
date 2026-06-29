@@ -33,6 +33,39 @@ export interface TaskerDetail extends TaskerListItem {
   latest_reviews: Review[];
 }
 
+export type BookingStatus =
+  | "requested"
+  | "confirmed"
+  | "in_progress"
+  | "completed"
+  | "cancelled";
+
+export type PaymentMethod = "cash" | "online";
+export type PaymentStatus = "not_required" | "pending" | "paid";
+
+export interface Booking {
+  id: number;
+  customer_name: string;
+  tasker_name: string;
+  tasker_id: number;
+  trade: Trade;
+  description: string;
+  address: string;
+  status: BookingStatus;
+  payment_method: PaymentMethod;
+  payment_status: PaymentStatus;
+  quoted_price: number | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CreateBookingPayload {
+  tasker: number;
+  description: string;
+  address: string;
+  payment_method: PaymentMethod;
+}
+
 export interface TokenPair {
   access: string;
   refresh: string;

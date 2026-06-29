@@ -396,12 +396,21 @@ components:
         tasker_name:
           type: string
           readOnly: true
+        tasker_id:
+          type: integer
+          readOnly: true
         trade:
           $ref: '#/components/schemas/TradeEnum'
+        description:
+          type: string
+        address:
+          type: string
         status:
           $ref: '#/components/schemas/StatusEnum'
         payment_method:
           $ref: '#/components/schemas/PaymentMethodEnum'
+        payment_status:
+          $ref: '#/components/schemas/PaymentStatusEnum'
         quoted_price:
           type: integer
           maximum: 2147483647
@@ -417,10 +426,13 @@ components:
           format: date-time
           readOnly: true
       required:
+      - address
       - created_at
       - customer_name
+      - description
       - id
       - payment_method
+      - tasker_id
       - tasker_name
       - trade
       - updated_at
@@ -485,6 +497,16 @@ components:
       description: |-
         * `cash` - Cash
         * `online` - Online
+    PaymentStatusEnum:
+      enum:
+      - not_required
+      - pending
+      - paid
+      type: string
+      description: |-
+        * `not_required` - Not Required
+        * `pending` - Pending
+        * `paid` - Paid
     Review:
       type: object
       properties:

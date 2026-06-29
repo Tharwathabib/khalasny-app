@@ -101,12 +101,14 @@ class BookingCreateSerializer(serializers.ModelSerializer):
 class BookingListSerializer(serializers.ModelSerializer):
     customer_name = serializers.CharField(source="customer.name", read_only=True)
     tasker_name = serializers.CharField(source="tasker.name", read_only=True)
+    tasker_id = serializers.IntegerField(source="tasker.tasker_profile.id", read_only=True)
 
     class Meta:
         model = Booking
         fields = (
-            "id", "customer_name", "tasker_name", "trade",
-            "status", "payment_method", "quoted_price",
+            "id", "customer_name", "tasker_name", "tasker_id", "trade",
+            "description", "address", "status", "payment_method",
+            "payment_status", "quoted_price",
             "created_at", "updated_at",
         )
 
