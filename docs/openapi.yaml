@@ -1,0 +1,757 @@
+openapi: 3.0.3
+info:
+  title: Khalasny API
+  version: 1.0.0
+  description: Backend API for the Khalasny home-services platform.
+paths:
+  /api/auth/login/:
+    post:
+      operationId: auth_login_create
+      summary: Login with phone + password
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Login'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Login'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Login'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenPair'
+          description: ''
+  /api/auth/refresh/:
+    post:
+      operationId: auth_refresh_create
+      description: |-
+        Takes a refresh type JSON web token and returns an access type JSON web
+        token if the refresh token is valid.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenRefresh'
+          description: ''
+  /api/auth/signup/:
+    post:
+      operationId: auth_signup_create
+      summary: Register a new user (customer or tasker)
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Signup'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Signup'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Signup'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '201':
+          description: Account created. Verify phone.
+  /api/auth/verify-otp/:
+    post:
+      operationId: auth_verify_otp_create
+      summary: Verify OTP and receive JWT tokens
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VerifyOTP'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VerifyOTP'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VerifyOTP'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenPair'
+          description: ''
+  /api/bookings/:
+    get:
+      operationId: bookings_list
+      summary: List my bookings
+      tags:
+      - bookings
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BookingList'
+          description: ''
+    post:
+      operationId: bookings_create
+      summary: Create a booking
+      tags:
+      - bookings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookingCreate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BookingCreate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BookingCreate'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookingList'
+          description: ''
+  /api/bookings/{id}/pay/:
+    post:
+      operationId: bookings_pay_create
+      summary: Initiate Paymob payment for a confirmed booking
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - payments
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckoutToken'
+          description: ''
+  /api/bookings/{id}/review/:
+    post:
+      operationId: bookings_review_create
+      summary: Submit a review for a completed booking
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - bookings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewCreate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReviewCreate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReviewCreate'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Review'
+          description: ''
+  /api/bookings/{id}/status/:
+    patch:
+      operationId: bookings_status_partial_update
+      summary: Update booking status
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - bookings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedBookingStatus'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedBookingStatus'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedBookingStatus'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookingList'
+          description: ''
+  /api/devices/:
+    post:
+      operationId: devices_create
+      summary: Register an Expo push token
+      tags:
+      - notifications
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeviceTokenBody'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DeviceTokenBody'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DeviceTokenBody'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          description: Token registered
+    delete:
+      operationId: devices_destroy
+      summary: Deregister an Expo push token
+      tags:
+      - notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/taskers/:
+    get:
+      operationId: taskers_list
+      tags:
+      - taskers
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TaskerProfileList'
+          description: ''
+  /api/taskers/{id}/:
+    get:
+      operationId: taskers_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - taskers
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskerProfileDetail'
+          description: ''
+  /api/taskers/me/:
+    get:
+      operationId: taskers_me_retrieve
+      summary: Get my tasker profile
+      tags:
+      - taskers
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskerProfileDetail'
+          description: ''
+    patch:
+      operationId: taskers_me_partial_update
+      summary: Update my tasker profile
+      tags:
+      - taskers
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedTaskerProfileUpdate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedTaskerProfileUpdate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedTaskerProfileUpdate'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskerProfileDetail'
+          description: ''
+  /api/wallet/:
+    get:
+      operationId: wallet_retrieve
+      summary: Get tasker wallet summary and ledger
+      tags:
+      - payments
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WalletSummary'
+          description: ''
+components:
+  schemas:
+    BookingCreate:
+      type: object
+      properties:
+        tasker:
+          type: integer
+        description:
+          type: string
+        address:
+          type: string
+        payment_method:
+          $ref: '#/components/schemas/PaymentMethodEnum'
+      required:
+      - address
+      - description
+      - payment_method
+      - tasker
+    BookingList:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        customer_name:
+          type: string
+          readOnly: true
+        tasker_name:
+          type: string
+          readOnly: true
+        trade:
+          $ref: '#/components/schemas/TradeEnum'
+        status:
+          $ref: '#/components/schemas/StatusEnum'
+        payment_method:
+          $ref: '#/components/schemas/PaymentMethodEnum'
+        quoted_price:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+          description: Price in EGP
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - customer_name
+      - id
+      - payment_method
+      - tasker_name
+      - trade
+      - updated_at
+    CheckoutToken:
+      type: object
+      properties:
+        checkout_token:
+          type: string
+      required:
+      - checkout_token
+    DeviceTokenBody:
+      type: object
+      properties:
+        token:
+          type: string
+      required:
+      - token
+    Login:
+      type: object
+      properties:
+        phone:
+          type: string
+          maxLength: 11
+        password:
+          type: string
+          writeOnly: true
+      required:
+      - password
+      - phone
+    PatchedBookingStatus:
+      type: object
+      description: Handles PATCH /api/bookings/{id}/status/
+      properties:
+        status:
+          $ref: '#/components/schemas/StatusEnum'
+        quoted_price:
+          type: integer
+          minimum: 0
+    PatchedTaskerProfileUpdate:
+      type: object
+      properties:
+        bio:
+          type: string
+        area:
+          type: string
+          maxLength: 100
+        price_min:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          description: Minimum price in EGP
+        price_max:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          description: Maximum price in EGP
+    PaymentMethodEnum:
+      enum:
+      - cash
+      - online
+      type: string
+      description: |-
+        * `cash` - Cash
+        * `online` - Online
+    Review:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        rating:
+          type: integer
+          maximum: 5
+          minimum: 1
+        comment:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - rating
+    ReviewCreate:
+      type: object
+      properties:
+        rating:
+          type: integer
+          maximum: 5
+          minimum: 1
+        comment:
+          type: string
+      required:
+      - rating
+    RoleEnum:
+      enum:
+      - customer
+      - tasker
+      type: string
+      description: |-
+        * `customer` - Customer
+        * `tasker` - Tasker
+    Signup:
+      type: object
+      properties:
+        phone:
+          type: string
+          maxLength: 11
+        name:
+          type: string
+          maxLength: 150
+        password:
+          type: string
+          writeOnly: true
+          minLength: 8
+        role:
+          allOf:
+          - $ref: '#/components/schemas/RoleEnum'
+          default: customer
+        tasker_profile:
+          $ref: '#/components/schemas/TaskerProfileInline'
+      required:
+      - name
+      - password
+      - phone
+    StatusEnum:
+      enum:
+      - requested
+      - confirmed
+      - in_progress
+      - completed
+      - cancelled
+      type: string
+      description: |-
+        * `requested` - Requested
+        * `confirmed` - Confirmed
+        * `in_progress` - In Progress
+        * `completed` - Completed
+        * `cancelled` - Cancelled
+    TaskerProfileDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+        trade:
+          $ref: '#/components/schemas/TradeEnum'
+        bio:
+          type: string
+        area:
+          type: string
+          maxLength: 100
+        price_min:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          description: Minimum price in EGP
+        price_max:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          description: Maximum price in EGP
+        verified:
+          type: boolean
+        rating_average:
+          type: number
+          format: double
+          readOnly: true
+        rating_count:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        jobs_completed:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        latest_reviews:
+          type: array
+          items:
+            $ref: '#/components/schemas/Review'
+          readOnly: true
+      required:
+      - id
+      - latest_reviews
+      - name
+      - price_max
+      - price_min
+      - rating_average
+      - trade
+    TaskerProfileInline:
+      type: object
+      properties:
+        trade:
+          $ref: '#/components/schemas/TradeEnum'
+        bio:
+          type: string
+          default: ''
+        area:
+          type: string
+          default: ''
+        price_min:
+          type: integer
+          minimum: 0
+        price_max:
+          type: integer
+          minimum: 0
+      required:
+      - price_max
+      - price_min
+      - trade
+    TaskerProfileList:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+        trade:
+          $ref: '#/components/schemas/TradeEnum'
+        area:
+          type: string
+          maxLength: 100
+        price_min:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          description: Minimum price in EGP
+        price_max:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          description: Maximum price in EGP
+        verified:
+          type: boolean
+        rating_average:
+          type: number
+          format: double
+          readOnly: true
+        rating_count:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        jobs_completed:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+      required:
+      - id
+      - name
+      - price_max
+      - price_min
+      - rating_average
+      - trade
+    TokenPair:
+      type: object
+      properties:
+        access:
+          type: string
+        refresh:
+          type: string
+      required:
+      - access
+      - refresh
+    TokenRefresh:
+      type: object
+      properties:
+        access:
+          type: string
+          readOnly: true
+        refresh:
+          type: string
+          writeOnly: true
+      required:
+      - access
+      - refresh
+    TradeEnum:
+      enum:
+      - plumbing
+      - carpentry
+      - cleaning
+      - electrical
+      type: string
+      description: |-
+        * `plumbing` - Plumbing
+        * `carpentry` - Carpentry
+        * `cleaning` - Cleaning
+        * `electrical` - Electrical
+    VerifyOTP:
+      type: object
+      properties:
+        phone:
+          type: string
+          maxLength: 11
+        code:
+          type: string
+          maxLength: 6
+          minLength: 6
+      required:
+      - code
+      - phone
+    WalletSummary:
+      type: object
+      properties:
+        online_commission_owed_egp:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        cash_commission_owed_egp:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        total_commission_owed_egp:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        ledger:
+          type: array
+          items: {}
+      required:
+      - cash_commission_owed_egp
+      - ledger
+      - online_commission_owed_egp
+      - total_commission_owed_egp
+  securitySchemes:
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

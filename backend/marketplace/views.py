@@ -1,5 +1,6 @@
 from django.db import transaction
 from django.db.models import Q
+from drf_spectacular.utils import extend_schema
 from rest_framework import generics, status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
@@ -44,10 +45,12 @@ class TaskerDetailView(generics.RetrieveAPIView):
 class TaskerMeView(APIView):
     permission_classes = [IsAuthenticated, IsTasker]
 
+    @extend_schema(responses=TaskerProfileDetailSerializer, tags=["taskers"], summary="Get my tasker profile")
     def get(self, request):
         profile = request.user.tasker_profile
         return Response(TaskerProfileDetailSerializer(profile).data)
 
+    @extend_schema(request=TaskerProfileUpdateSerializer, responses=TaskerProfileDetailSerializer, tags=["taskers"], summary="Update my tasker profile")
     def patch(self, request):
         profile = request.user.tasker_profile
         serializer = TaskerProfileUpdateSerializer(
@@ -63,6 +66,7 @@ class TaskerMeView(APIView):
 class BookingListCreateView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(responses=BookingListSerializer(many=True), tags=["bookings"], summary="List my bookings")
     def get(self, request):
         user = request.user
         if user.role == "customer":
@@ -72,6 +76,7 @@ class BookingListCreateView(APIView):
         qs = qs.select_related("customer", "tasker").order_by("-created_at")
         return Response(BookingListSerializer(qs, many=True).data)
 
+    @extend_schema(request=BookingCreateSerializer, responses={201: BookingListSerializer}, tags=["bookings"], summary="Create a booking")
     def post(self, request):
         if request.user.role != "customer":
             return Response(
@@ -97,6 +102,7 @@ class BookingStatusView(APIView):
         self.check_object_permissions(request, booking)
         return booking, None
 
+    @extend_schema(request=BookingStatusSerializer, responses=BookingListSerializer, tags=["bookings"], summary="Update booking status")
     @transaction.atomic
     def patch(self, request, pk):
         booking, err = self.get_object(pk, request)
@@ -132,6 +138,7 @@ class BookingStatusView(APIView):
 class BookingReviewView(APIView):
     permission_classes = [IsAuthenticated, IsCustomer]
 
+    @extend_schema(request=ReviewCreateSerializer, responses={201: ReviewSerializer}, tags=["bookings"], summary="Submit a review for a completed booking")
     @transaction.atomic
     def post(self, request, pk):
         try:

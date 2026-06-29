@@ -1,3 +1,4 @@
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from .models import Booking, Review, TaskerProfile
@@ -53,6 +54,7 @@ class TaskerProfileDetailSerializer(serializers.ModelSerializer):
             "latest_reviews",
         )
 
+    @extend_schema_field(ReviewSerializer(many=True))
     def get_latest_reviews(self, obj):
         reviews = Review.objects.filter(
             booking__tasker=obj.user

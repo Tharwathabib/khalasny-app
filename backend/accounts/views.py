@@ -4,7 +4,8 @@ from datetime import timedelta
 
 from django.db import transaction
 from django.utils import timezone
-from rest_framework import status
+from drf_spectacular.utils import OpenApiResponse, extend_schema, inline_serializer
+from rest_framework import serializers, status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle
@@ -17,6 +18,14 @@ from marketplace.models import TaskerProfile
 from .models import OTP, User
 from .serializers import LoginSerializer, SignupSerializer, VerifyOTPSerializer
 from .sms import send_sms
+
+_token_response = inline_serializer(
+    "TokenPair",
+    fields={
+        "access": serializers.CharField(),
+        "refresh": serializers.CharField(),
+    },
+)
 
 
 class AuthThrottle(AnonRateThrottle):
@@ -39,6 +48,12 @@ class SignupView(APIView):
     permission_classes = [AllowAny]
     throttle_classes = [AuthThrottle]
 
+    @extend_schema(
+        request=SignupSerializer,
+        responses={201: OpenApiResponse(description="Account created. Verify phone.")},
+        tags=["auth"],
+        summary="Register a new user (customer or tasker)",
+    )
     @transaction.atomic
     def post(self, request):
         serializer = SignupSerializer(data=request.data)
@@ -81,6 +96,12 @@ class VerifyOTPView(APIView):
     permission_classes = [AllowAny]
     throttle_classes = [AuthThrottle]
 
+    @extend_schema(
+        request=VerifyOTPSerializer,
+        responses={200: _token_response},
+        tags=["auth"],
+        summary="Verify OTP and receive JWT tokens",
+    )
     @transaction.atomic
     def post(self, request):
         serializer = VerifyOTPSerializer(data=request.data)
@@ -128,6 +149,12 @@ class LoginView(APIView):
     permission_classes = [AllowAny]
     throttle_classes = [AuthThrottle]
 
+    @extend_schema(
+        request=LoginSerializer,
+        responses={200: _token_response},
+        tags=["auth"],
+        summary="Login with phone + password",
+    )
     def post(self, request):
         serializer = LoginSerializer(data=request.data, context={"request": request})
         serializer.is_valid(raise_exception=True)

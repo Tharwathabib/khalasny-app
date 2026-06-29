@@ -1,0 +1,15 @@
+[run]
+source = .
+omit =
+    .venv/*
+    */migrations/*
+    manage.py
+    config/wsgi.py
+    config/asgi.py
+    config/settings/*
+
+[report]
+exclude_lines =
+    pragma: no cover
+    raise NotImplementedError
+    if TYPE_CHECKING:

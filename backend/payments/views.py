@@ -3,7 +3,8 @@ import logging
 from django.db import transaction
 from django.db.models import Sum
 from django.views.decorators.csrf import csrf_exempt
-from rest_framework import status
+from drf_spectacular.utils import extend_schema, inline_serializer
+from rest_framework import serializers, status
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
@@ -23,6 +24,11 @@ logger = logging.getLogger(__name__)
 class InitiatePaymentView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(
+        responses={200: inline_serializer("CheckoutToken", {"checkout_token": serializers.CharField()})},
+        tags=["payments"],
+        summary="Initiate Paymob payment for a confirmed booking",
+    )
     @transaction.atomic
     def post(self, request, pk):
         try:
@@ -60,6 +66,7 @@ class InitiatePaymentView(APIView):
 
 # ── Paymob webhook ────────────────────────────────────────────────────────────
 
+@extend_schema(exclude=True)
 @api_view(["POST"])
 @permission_classes([AllowAny])
 @csrf_exempt
@@ -106,6 +113,16 @@ def paymob_webhook(request):
 class WalletView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(
+        responses={200: inline_serializer("WalletSummary", {
+            "online_commission_owed_egp": serializers.DecimalField(max_digits=10, decimal_places=2),
+            "cash_commission_owed_egp": serializers.DecimalField(max_digits=10, decimal_places=2),
+            "total_commission_owed_egp": serializers.DecimalField(max_digits=10, decimal_places=2),
+            "ledger": serializers.ListField(),
+        })},
+        tags=["payments"],
+        summary="Get tasker wallet summary and ledger",
+    )
     def get(self, request):
         user = request.user
         entries = LedgerEntry.objects.filter(tasker=user).select_related("booking")
