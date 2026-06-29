@@ -21,6 +21,7 @@ class TaskerProfile(models.Model):
     price_min = models.PositiveIntegerField(help_text="Minimum price in EGP")
     price_max = models.PositiveIntegerField(help_text="Maximum price in EGP")
     verified = models.BooleanField(default=False)
+    documents_note = models.TextField(blank=True, help_text="Ops note on submitted documents")
     rating_sum = models.PositiveIntegerField(default=0)
     rating_count = models.PositiveIntegerField(default=0)
     jobs_completed = models.PositiveIntegerField(default=0)
@@ -69,6 +70,8 @@ class Booking(models.Model):
     )
     payment_method = models.CharField(max_length=10, choices=PaymentMethod.choices)
     quoted_price = models.PositiveIntegerField(null=True, blank=True, help_text="Price in EGP")
+    is_disputed = models.BooleanField(default=False)
+    dispute_note = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
