@@ -1,2 +1,153 @@
+from django.db import transaction
+from django.db.models import Q
+from rest_framework import generics, status
+from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
 
-# Create your views here.
+from .models import Booking, Review, TaskerProfile
+from .permissions import IsBookingParticipant, IsCustomer, IsTasker
+from .serializers import (
+    BookingCreateSerializer,
+    BookingListSerializer,
+    BookingStatusSerializer,
+    ReviewCreateSerializer,
+    ReviewSerializer,
+    TaskerProfileDetailSerializer,
+    TaskerProfileListSerializer,
+    TaskerProfileUpdateSerializer,
+)
+
+# ── Taskers ───────────────────────────────────────────────────────────────────
+
+class TaskerListView(generics.ListAPIView):
+    serializer_class = TaskerProfileListSerializer
+    permission_classes = [AllowAny]
+
+    def get_queryset(self):
+        qs = TaskerProfile.objects.filter(verified=True).select_related("user")
+        trade = self.request.query_params.get("trade")
+        if trade:
+            qs = qs.filter(trade=trade)
+        search = self.request.query_params.get("search")
+        if search:
+            qs = qs.filter(Q(user__name__icontains=search) | Q(area__icontains=search))
+        return qs.order_by("-verified", "-rating_count")
+
+
+class TaskerDetailView(generics.RetrieveAPIView):
+    serializer_class = TaskerProfileDetailSerializer
+    permission_classes = [AllowAny]
+    queryset = TaskerProfile.objects.filter(verified=True).select_related("user")
+
+
+class TaskerMeView(APIView):
+    permission_classes = [IsAuthenticated, IsTasker]
+
+    def get(self, request):
+        profile = request.user.tasker_profile
+        return Response(TaskerProfileDetailSerializer(profile).data)
+
+    def patch(self, request):
+        profile = request.user.tasker_profile
+        serializer = TaskerProfileUpdateSerializer(
+            profile, data=request.data, partial=True
+        )
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(TaskerProfileDetailSerializer(profile).data)
+
+
+# ── Bookings ──────────────────────────────────────────────────────────────────
+
+class BookingListCreateView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        user = request.user
+        if user.role == "customer":
+            qs = Booking.objects.filter(customer=user)
+        else:
+            qs = Booking.objects.filter(tasker=user)
+        qs = qs.select_related("customer", "tasker").order_by("-created_at")
+        return Response(BookingListSerializer(qs, many=True).data)
+
+    def post(self, request):
+        if request.user.role != "customer":
+            return Response(
+                {"detail": "Only customers can create bookings."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        serializer = BookingCreateSerializer(data=request.data, context={"request": request})
+        serializer.is_valid(raise_exception=True)
+        booking = serializer.save()
+        return Response(BookingListSerializer(booking).data, status=status.HTTP_201_CREATED)
+
+
+class BookingStatusView(APIView):
+    permission_classes = [IsAuthenticated, IsBookingParticipant]
+
+    def get_object(self, pk, request):
+        try:
+            booking = Booking.objects.select_related("customer", "tasker").get(pk=pk)
+        except Booking.DoesNotExist:
+            return None, Response({"detail": "Not found."}, status=status.HTTP_404_NOT_FOUND)
+        self.check_object_permissions(request, booking)
+        return booking, None
+
+    def patch(self, request, pk):
+        booking, err = self.get_object(pk, request)
+        if err:
+            return err
+
+        serializer = BookingStatusSerializer(
+            data=request.data,
+            context={"booking": booking, "request": request},
+        )
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+
+        booking.status = data["status"]
+        if data.get("quoted_price") is not None:
+            booking.quoted_price = data["quoted_price"]
+        booking.save(update_fields=["status", "quoted_price", "updated_at"])
+
+        return Response(BookingListSerializer(booking).data)
+
+
+class BookingReviewView(APIView):
+    permission_classes = [IsAuthenticated, IsCustomer]
+
+    @transaction.atomic
+    def post(self, request, pk):
+        try:
+            booking = Booking.objects.select_related("tasker__tasker_profile").get(
+                pk=pk, customer=request.user
+            )
+        except Booking.DoesNotExist:
+            return Response({"detail": "Not found."}, status=status.HTTP_404_NOT_FOUND)
+
+        if booking.status != Booking.Status.COMPLETED:
+            return Response(
+                {"detail": "You can only review a completed booking."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        if Review.objects.filter(booking=booking).exists():
+            return Response(
+                {"detail": "This booking has already been reviewed."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        serializer = ReviewCreateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        review = serializer.save(booking=booking)
+
+        # Update tasker running totals in same transaction
+        profile = booking.tasker.tasker_profile
+        profile.rating_sum += review.rating
+        profile.rating_count += 1
+        profile.jobs_completed += 1
+        profile.save(update_fields=["rating_sum", "rating_count", "jobs_completed"])
+
+        return Response(ReviewSerializer(review).data, status=status.HTTP_201_CREATED)
