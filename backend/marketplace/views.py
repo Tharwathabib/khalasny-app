@@ -1,5 +1,8 @@
+from datetime import timedelta
+
 from django.db import transaction
 from django.db.models import Q
+from django.utils import timezone
 from drf_spectacular.utils import extend_schema
 from rest_framework import generics, status
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -7,11 +10,13 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .models import Booking, Review, TaskerProfile
-from .permissions import IsBookingParticipant, IsCustomer, IsTasker
+from .permissions import IsBookingParticipant, IsCustomer, IsDevUser, IsTasker
 from .serializers import (
     BookingCreateSerializer,
+    BookingDetailSerializer,
     BookingListSerializer,
     BookingStatusSerializer,
+    PendingTaskerSerializer,
     ReviewCreateSerializer,
     ReviewSerializer,
     TaskerProfileDetailSerializer,
@@ -61,7 +66,80 @@ class TaskerMeView(APIView):
         return Response(TaskerProfileDetailSerializer(profile).data)
 
 
+# ── Dev: tasker verification ──────────────────────────────────────────────────
+
+class DevPendingTaskerListView(generics.ListAPIView):
+    """List all taskers awaiting verification (not yet approved or rejected)."""
+    serializer_class = PendingTaskerSerializer
+    permission_classes = [IsDevUser]
+
+    def get_queryset(self):
+        return TaskerProfile.objects.filter(
+            verified=False, rejected=False
+        ).select_related("user").order_by("user__date_joined")
+
+
+class DevTaskerApproveView(APIView):
+    """Approve a pending tasker (set verified=True)."""
+    permission_classes = [IsDevUser]
+
+    def post(self, request, pk):
+        try:
+            profile = TaskerProfile.objects.select_related("user").get(pk=pk)
+        except TaskerProfile.DoesNotExist:
+            return Response({"detail": "Not found."}, status=status.HTTP_404_NOT_FOUND)
+        profile.verified = True
+        profile.rejected = False
+        profile.rejection_note = ""
+        profile.save(update_fields=["verified", "rejected", "rejection_note"])
+        return Response(PendingTaskerSerializer(profile).data)
+
+
+class DevTaskerRejectView(APIView):
+    """Reject a pending tasker (set rejected=True with optional note)."""
+    permission_classes = [IsDevUser]
+
+    def post(self, request, pk):
+        try:
+            profile = TaskerProfile.objects.select_related("user").get(pk=pk)
+        except TaskerProfile.DoesNotExist:
+            return Response({"detail": "Not found."}, status=status.HTTP_404_NOT_FOUND)
+        note = request.data.get("note", "")
+        profile.verified = False
+        profile.rejected = True
+        profile.rejection_note = note
+        profile.save(update_fields=["verified", "rejected", "rejection_note"])
+        return Response(PendingTaskerSerializer(profile).data)
+
+
 # ── Bookings ──────────────────────────────────────────────────────────────────
+
+# Cancelled bookings drop off the list this long after cancellation.
+CANCELLED_RETENTION = timedelta(minutes=5)
+
+
+def _exclude_stale_cancelled(qs):
+    """Hide cancelled bookings whose cancellation happened over 5 minutes ago."""
+    cutoff = timezone.now() - CANCELLED_RETENTION
+    return qs.exclude(status=Booking.Status.CANCELLED, updated_at__lt=cutoff)
+
+
+class BookingDetailView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(responses=BookingDetailSerializer, tags=["bookings"], summary="Get a single booking")
+    def get(self, request, pk):
+        user = request.user
+        if user.role == "customer":
+            qs = Booking.objects.filter(customer=user)
+        else:
+            qs = Booking.objects.filter(tasker=user)
+        try:
+            booking = qs.select_related("customer", "tasker").get(pk=pk)
+        except Booking.DoesNotExist:
+            return Response({"detail": "Not found."}, status=status.HTTP_404_NOT_FOUND)
+        return Response(BookingDetailSerializer(booking).data)
+
 
 class BookingListCreateView(APIView):
     permission_classes = [IsAuthenticated]
@@ -73,6 +151,7 @@ class BookingListCreateView(APIView):
             qs = Booking.objects.filter(customer=user)
         else:
             qs = Booking.objects.filter(tasker=user)
+        qs = _exclude_stale_cancelled(qs)
         qs = qs.select_related("customer", "tasker").order_by("-created_at")
         return Response(BookingListSerializer(qs, many=True).data)
 
@@ -121,13 +200,14 @@ class BookingStatusView(APIView):
             booking.quoted_price = data["quoted_price"]
         booking.save(update_fields=["status", "quoted_price", "updated_at"])
 
-        # Record cash commission when a cash job completes
-        if (
-            data["status"] == Booking.Status.COMPLETED
-            and booking.payment_method == Booking.PaymentMethod.CASH
-        ):
-            from payments.commission import record_cash_commission
-            record_cash_commission(booking)
+        # On completion: increment jobs_completed and record cash commission
+        if data["status"] == Booking.Status.COMPLETED:
+            profile = booking.tasker.tasker_profile
+            profile.jobs_completed += 1
+            profile.save(update_fields=["jobs_completed"])
+            if booking.payment_method == Booking.PaymentMethod.CASH:
+                from payments.commission import record_cash_commission
+                record_cash_commission(booking)
 
         from notifications.tasks import notify_party_status_change
         notify_party_status_change.delay(booking.pk, data["status"])
@@ -164,12 +244,11 @@ class BookingReviewView(APIView):
         serializer.is_valid(raise_exception=True)
         review = serializer.save(booking=booking)
 
-        # Update tasker running totals in same transaction
+        # Update tasker rating totals in same transaction
         profile = booking.tasker.tasker_profile
         profile.rating_sum += review.rating
         profile.rating_count += 1
-        profile.jobs_completed += 1
-        profile.save(update_fields=["rating_sum", "rating_count", "jobs_completed"])
+        profile.save(update_fields=["rating_sum", "rating_count"])
 
         from notifications.tasks import notify_tasker_review_received
         notify_tasker_review_received.delay(booking.pk)

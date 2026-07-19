@@ -59,7 +59,8 @@
       "typedRoutes": true
     },
     "extra": {
-      "apiUrl": "http://localhost:8000",
+      "apiUrl": "http://192.168.1.6:8000",
+      "sentryDsn": "",
       "eas": {
         "projectId": "YOUR_EAS_PROJECT_ID"
       }

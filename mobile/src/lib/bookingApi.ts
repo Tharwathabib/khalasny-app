@@ -5,6 +5,9 @@ export const bookingApi = {
   list: (token: string) =>
     api.get<Booking[]>("/api/bookings/", token),
 
+  get: (id: number, token: string) =>
+    api.get<Booking>(`/api/bookings/${id}/`, token),
+
   create: (payload: CreateBookingPayload, token: string) =>
     api.post<Booking>("/api/bookings/", payload, token),
 

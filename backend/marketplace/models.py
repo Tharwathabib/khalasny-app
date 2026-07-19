@@ -21,6 +21,8 @@ class TaskerProfile(models.Model):
     price_min = models.PositiveIntegerField(help_text="Minimum price in EGP")
     price_max = models.PositiveIntegerField(help_text="Maximum price in EGP")
     verified = models.BooleanField(default=False)
+    rejected = models.BooleanField(default=False)
+    rejection_note = models.TextField(blank=True)
     documents_note = models.TextField(blank=True, help_text="Ops note on submitted documents")
     rating_sum = models.PositiveIntegerField(default=0)
     rating_count = models.PositiveIntegerField(default=0)
@@ -34,9 +36,9 @@ class TaskerProfile(models.Model):
         return f"{self.user.name} — {self.get_trade_display()}"
 
     @property
-    def rating_average(self):
+    def rating_average(self) -> float:
         if self.rating_count == 0:
-            return None
+            return 0.0
         return round(self.rating_sum / self.rating_count, 2)
 
 

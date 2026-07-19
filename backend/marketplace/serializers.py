@@ -29,12 +29,13 @@ class ReviewCreateSerializer(serializers.ModelSerializer):
 
 class TaskerProfileListSerializer(serializers.ModelSerializer):
     name = serializers.CharField(source="user.name", read_only=True)
+    user_id = serializers.IntegerField(source="user.id", read_only=True)
     rating_average = serializers.FloatField(read_only=True)
 
     class Meta:
         model = TaskerProfile
         fields = (
-            "id", "name", "trade", "area",
+            "id", "user_id", "name", "trade", "area",
             "price_min", "price_max", "verified",
             "rating_average", "rating_count", "jobs_completed",
         )
@@ -42,13 +43,14 @@ class TaskerProfileListSerializer(serializers.ModelSerializer):
 
 class TaskerProfileDetailSerializer(serializers.ModelSerializer):
     name = serializers.CharField(source="user.name", read_only=True)
+    user_id = serializers.IntegerField(source="user.id", read_only=True)
     rating_average = serializers.FloatField(read_only=True)
     latest_reviews = serializers.SerializerMethodField()
 
     class Meta:
         model = TaskerProfile
         fields = (
-            "id", "name", "trade", "bio", "area",
+            "id", "user_id", "name", "trade", "bio", "area",
             "price_min", "price_max", "verified",
             "rating_average", "rating_count", "jobs_completed",
             "latest_reviews",
@@ -76,6 +78,22 @@ class TaskerProfileUpdateSerializer(serializers.ModelSerializer):
         return attrs
 
 
+# ── Dev: pending tasker review ────────────────────────────────────────────────
+
+
+class PendingTaskerSerializer(serializers.ModelSerializer):
+    name = serializers.CharField(source="user.name", read_only=True)
+    phone = serializers.CharField(source="user.phone", read_only=True)
+    user_id = serializers.IntegerField(source="user.id", read_only=True)
+
+    class Meta:
+        model = TaskerProfile
+        fields = (
+            "id", "user_id", "name", "phone", "trade", "bio", "area",
+            "price_min", "price_max", "rejected", "rejection_note",
+        )
+
+
 # ── Booking ───────────────────────────────────────────────────────────────────
 
 
@@ -101,7 +119,13 @@ class BookingCreateSerializer(serializers.ModelSerializer):
 class BookingListSerializer(serializers.ModelSerializer):
     customer_name = serializers.CharField(source="customer.name", read_only=True)
     tasker_name = serializers.CharField(source="tasker.name", read_only=True)
-    tasker_id = serializers.IntegerField(source="tasker.tasker_profile.id", read_only=True)
+    tasker_id = serializers.SerializerMethodField()
+
+    def get_tasker_id(self, obj) -> int | None:
+        try:
+            return obj.tasker.tasker_profile.id
+        except Exception:
+            return None
 
     class Meta:
         model = Booking
@@ -111,6 +135,9 @@ class BookingListSerializer(serializers.ModelSerializer):
             "payment_status", "quoted_price",
             "created_at", "updated_at",
         )
+
+
+BookingDetailSerializer = BookingListSerializer
 
 
 class BookingStatusSerializer(serializers.Serializer):

@@ -28,6 +28,45 @@ def tasker(db):
 
 
 @pytest.fixture
+def tasker_electrician(db):
+    user = User.objects.create_user(
+        phone="01055555555", password="Pass1234!", name="Tasker Electrician",
+        role="tasker", is_phone_verified=True,
+    )
+    TaskerProfile.objects.create(
+        user=user, trade="electrical", price_min=150, price_max=600,
+        verified=True, area="Cairo",
+    )
+    return user
+
+
+@pytest.fixture
+def tasker_carpenter(db):
+    user = User.objects.create_user(
+        phone="01066666666", password="Pass1234!", name="Tasker Carpenter",
+        role="tasker", is_phone_verified=True,
+    )
+    TaskerProfile.objects.create(
+        user=user, trade="carpentry", price_min=200, price_max=800,
+        verified=True, area="Cairo",
+    )
+    return user
+
+
+@pytest.fixture
+def tasker_cleaner(db):
+    user = User.objects.create_user(
+        phone="01077777777", password="Pass1234!", name="Tasker Cleaner",
+        role="tasker", is_phone_verified=True,
+    )
+    TaskerProfile.objects.create(
+        user=user, trade="cleaning", price_min=80, price_max=300,
+        verified=True, area="Cairo",
+    )
+    return user
+
+
+@pytest.fixture
 def unverified_tasker(db):
     user = User.objects.create_user(
         phone="01033333333", password="Pass1234!", name="Tasker Unverified",
@@ -328,7 +367,43 @@ def test_customer_can_review_completed_booking(client, customer, tasker, complet
     tasker.tasker_profile.refresh_from_db()
     assert tasker.tasker_profile.rating_count == 1
     assert tasker.tasker_profile.rating_sum == 5
+
+
+@pytest.mark.django_db
+def test_jobs_completed_increments_on_status_completion(client, tasker, booking):
+    auth_client(client, tasker)
+    client.patch(
+        reverse("booking-status", args=[booking.pk]),
+        {"status": "confirmed", "quoted_price": 300},
+        content_type="application/json",
+    )
+    client.patch(
+        reverse("booking-status", args=[booking.pk]),
+        {"status": "in_progress"},
+        content_type="application/json",
+    )
+    client.patch(
+        reverse("booking-status", args=[booking.pk]),
+        {"status": "completed"},
+        content_type="application/json",
+    )
+    tasker.tasker_profile.refresh_from_db()
     assert tasker.tasker_profile.jobs_completed == 1
+
+
+@pytest.mark.django_db
+def test_booking_detail_returns_single_booking(client, customer, booking):
+    auth_client(client, customer)
+    resp = client.get(reverse("booking-detail", args=[booking.pk]))
+    assert resp.status_code == 200
+    assert resp.json()["id"] == booking.pk
+
+
+@pytest.mark.django_db
+def test_booking_detail_outsider_gets_404(client, customer2, booking):
+    auth_client(client, customer2)
+    resp = client.get(reverse("booking-detail", args=[booking.pk]))
+    assert resp.status_code == 404
 
 
 @pytest.mark.django_db

@@ -61,7 +61,9 @@
     "title": "My Bookings",
     "newBooking": "New Booking",
     "description": "Describe the job",
+    "descriptionPlaceholder": "e.g. Leaking pipe under kitchen sink",
     "address": "Address",
+    "addressPlaceholder": "Street, building, apartment",
     "paymentMethod": "Payment Method",
     "cash": "Cash",
     "online": "Online",
@@ -70,7 +72,23 @@
     "statusInProgress": "In Progress",
     "statusCompleted": "Completed",
     "statusCancelled": "Cancelled",
-    "noBookings": "No bookings yet"
+    "noBookings": "No bookings yet",
+    "setPrice": "Set your price",
+    "pricePlaceholder": "Price (EGP)",
+    "confirmBooking": "Confirm Booking",
+    "startJob": "Start Job",
+    "markCompleted": "Mark as Completed",
+    "waitingForTasker": "Waiting for the tasker to confirm and set a price",
+    "taskerConfirmedPrice": "Confirmed at EGP {{price}}. Tasker is on their way.",
+    "workInProgress": "Job is in progress",
+    "leaveReview": "Leave a Review",
+    "cancelConfirm": "Cancel this booking?",
+    "yesCancel": "Yes, cancel",
+    "keepBooking": "Keep booking",
+    "quotedPrice": "Agreed price",
+    "bookedOn": "Booked on",
+    "customer": "Customer",
+    "tasker": "Tasker"
   },
   "tasker": {
     "rating": "Rating",
@@ -78,12 +96,18 @@
     "jobsDone": "Jobs Done",
     "priceRange": "EGP {{min}} – {{max}}",
     "bookNow": "Book Now",
-    "area": "Area"
+    "area": "Area",
+    "verified": "Verified",
+    "priceMin": "Min price (EGP)",
+    "priceMax": "Max price (EGP)",
+    "bio": "About me"
   },
   "settings": {
     "title": "Settings",
     "language": "Language",
     "arabic": "Arabic",
-    "english": "English"
+    "english": "English",
+    "appearance": "Appearance",
+    "darkMode": "Dark Mode"
   }
 }

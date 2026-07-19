@@ -1,0 +1,39 @@
+name: Mobile CI
+
+on:
+  pull_request:
+    paths:
+      - "mobile/**"
+      - ".github/workflows/mobile-ci.yml"
+
+jobs:
+  typecheck-and-lint:
+    name: Typecheck & Lint
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: mobile
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps
+
+      - name: TypeScript typecheck
+        run: node_modules/.bin/tsc --project tsconfig.json --noEmit
+
+      - name: ESLint
+        run: |
+          if [ -f ".eslintrc.js" ] || [ -f "eslint.config.js" ] || [ -f ".eslintrc.json" ]; then
+            npx eslint . --ext .ts,.tsx --max-warnings 0
+          else
+            echo "No ESLint config found — skipping."
+          fi

@@ -61,7 +61,9 @@
     "title": "حجوزاتي",
     "newBooking": "حجز جديد",
     "description": "صف العمل المطلوب",
+    "descriptionPlaceholder": "مثلاً: تسريب في أنبوب المطبخ",
     "address": "العنوان",
+    "addressPlaceholder": "الشارع، المبنى، الشقة",
     "paymentMethod": "طريقة الدفع",
     "cash": "كاش",
     "online": "أونلاين",
@@ -70,7 +72,23 @@
     "statusInProgress": "قيد التنفيذ",
     "statusCompleted": "مكتمل",
     "statusCancelled": "ملغي",
-    "noBookings": "لا توجد حجوزات بعد"
+    "noBookings": "لا توجد حجوزات بعد",
+    "setPrice": "حدد سعرك",
+    "pricePlaceholder": "السعر (جنيه)",
+    "confirmBooking": "تأكيد الحجز",
+    "startJob": "بدء العمل",
+    "markCompleted": "وضع علامة مكتمل",
+    "waitingForTasker": "في انتظار الحرفي لتأكيد الحجز وتحديد السعر",
+    "taskerConfirmedPrice": "تم التأكيد بسعر {{price}} جنيه. الحرفي في طريقه إليك.",
+    "workInProgress": "العمل قيد التنفيذ",
+    "leaveReview": "اكتب تقييماً",
+    "cancelConfirm": "إلغاء هذا الحجز؟",
+    "yesCancel": "نعم، إلغاء",
+    "keepBooking": "الاستمرار في الحجز",
+    "quotedPrice": "السعر المتفق عليه",
+    "bookedOn": "تاريخ الحجز",
+    "customer": "العميل",
+    "tasker": "الحرفي"
   },
   "tasker": {
     "rating": "التقييم",
@@ -78,12 +96,18 @@
     "jobsDone": "الأعمال المنجزة",
     "priceRange": "{{min}} – {{max}} جنيه",
     "bookNow": "احجز الآن",
-    "area": "المنطقة"
+    "area": "المنطقة",
+    "verified": "موثّق",
+    "priceMin": "الحد الأدنى للسعر (جنيه)",
+    "priceMax": "الحد الأقصى للسعر (جنيه)",
+    "bio": "نبذة عني"
   },
   "settings": {
     "title": "الإعدادات",
     "language": "اللغة",
     "arabic": "العربية",
-    "english": "الإنجليزية"
+    "english": "الإنجليزية",
+    "appearance": "المظهر",
+    "darkMode": "الوضع الداكن"
   }
 }

@@ -8,6 +8,7 @@ logger = logging.getLogger(__name__)
 class ConsoleSMSBackend:
     def send(self, phone: str, message: str) -> None:
         logger.info("[SMS → %s] %s", phone, message)
+        print(f"\n{'='*50}\n📱 OTP for {phone}: {message}\n{'='*50}\n", flush=True)
 
 
 class ProviderSMSBackend:

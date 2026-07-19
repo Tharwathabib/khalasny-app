@@ -15,6 +15,13 @@ class IsCustomer(BasePermission):
         return bool(request.user and request.user.is_authenticated and request.user.role == "customer")
 
 
+class IsDevUser(BasePermission):
+    message = "Dev account required."
+
+    def has_permission(self, request, view):
+        return bool(request.user and request.user.is_authenticated and request.user.is_dev)
+
+
 class IsBookingParticipant(BasePermission):
     """Booking is visible only to the customer or tasker involved."""
 

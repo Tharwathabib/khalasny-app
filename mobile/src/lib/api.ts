@@ -1,10 +1,12 @@
 import Constants from "expo-constants";
+import { Platform } from "react-native";
 
 import { storage } from "./storage";
 
 const BASE_URL =
-  (Constants.expoConfig?.extra?.apiUrl as string | undefined) ??
-  "http://localhost:8000";
+  Platform.OS === "web"
+    ? "http://localhost:8000"
+    : ((Constants.expoConfig?.extra?.apiUrl as string | undefined) ?? "http://localhost:8000");
 
 export class ApiError extends Error {
   constructor(
@@ -60,6 +62,28 @@ async function request<T>(
 
   if (!res.ok) throw new ApiError(res.status, data);
   return data as T;
+}
+
+function flattenStrings(values: unknown[]): string[] {
+  return values.flatMap((v) =>
+    typeof v === "string"
+      ? [v]
+      : Array.isArray(v)
+        ? flattenStrings(v)
+        : v && typeof v === "object"
+          ? flattenStrings(Object.values(v as object))
+          : [],
+  );
+}
+
+export function extractApiError(e: unknown, fallback: string): string {
+  if (!(e instanceof ApiError)) return fallback;
+  const body = e.body;
+  if (!body || typeof body !== "object") return fallback;
+  const b = body as Record<string, unknown>;
+  if (typeof b.detail === "string" && b.detail) return b.detail;
+  const msgs = flattenStrings(Object.values(b));
+  return msgs.length > 0 ? msgs.join(" ") : fallback;
 }
 
 export const api = {

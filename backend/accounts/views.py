@@ -1,6 +1,9 @@
+import logging
 import random
 import string
 from datetime import timedelta
+
+logger = logging.getLogger(__name__)
 
 from django.db import transaction
 from django.utils import timezone
@@ -84,7 +87,10 @@ class SignupView(APIView):
             code=code,
             expires_at=timezone.now() + timedelta(minutes=10),
         )
-        send_sms(user.phone, f"Your Khalasny verification code is: {code}")
+        try:
+            send_sms(user.phone, f"Your Khalasny verification code is: {code}")
+        except Exception:
+            logger.exception("SMS delivery failed for %s — OTP created but not delivered", user.phone)
 
         return Response(
             {"detail": "Account created. Verify your phone to continue."},
@@ -187,7 +193,29 @@ class MeView(APIView):
             "phone": user.phone,
             "name": user.name,
             "role": user.role,
+            "is_dev": user.is_dev,
         })
 
 
-__all__ = ["SignupView", "VerifyOTPView", "LoginView", "MeView", "TokenRefreshView"]
+class DevOTPView(APIView):
+    """DEV ONLY — returns the latest unconsumed OTP for a phone number."""
+
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        from django.conf import settings
+        if not settings.DEBUG:
+            from rest_framework.exceptions import NotFound
+            raise NotFound()
+        phone = request.query_params.get("phone", "")
+        try:
+            user = User.objects.get(phone=phone)
+        except User.DoesNotExist:
+            return Response({"detail": "Not found."}, status=status.HTTP_404_NOT_FOUND)
+        otp = OTP.objects.filter(user=user, consumed=False).order_by("-created_at").first()
+        if not otp:
+            return Response({"detail": "No active OTP."}, status=status.HTTP_404_NOT_FOUND)
+        return Response({"code": otp.code, "expires_at": otp.expires_at})
+
+
+__all__ = ["SignupView", "VerifyOTPView", "LoginView", "MeView", "TokenRefreshView", "DevOTPView"]

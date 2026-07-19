@@ -4,9 +4,7 @@ export type Trade =
   | "plumbing"
   | "electrical"
   | "carpentry"
-  | "cleaning"
-  | "ac"
-  | "painting";
+  | "cleaning";
 
 export interface Review {
   id: number;
@@ -17,6 +15,7 @@ export interface Review {
 
 export interface TaskerListItem {
   id: number;
+  user_id: number;
   name: string;
   trade: Trade;
   area: string;
@@ -71,6 +70,21 @@ export interface UserInfo {
   phone: string;
   name: string;
   role: Role;
+  is_dev: boolean;
+}
+
+export interface PendingTasker {
+  id: number;
+  user_id: number;
+  name: string;
+  phone: string;
+  trade: Trade;
+  bio: string;
+  area: string;
+  price_min: number;
+  price_max: number;
+  rejected: boolean;
+  rejection_note: string;
 }
 
 export interface TokenPair {
