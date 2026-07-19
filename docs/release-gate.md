@@ -86,7 +86,7 @@ For Android, place the Google Play service account JSON at `secrets/google-play-
 7. Set age rating: **4+**
 8. Answer **No** to encryption export compliance
 9. Add reviewer credentials:
-   - Username: `01099999001` / Password: `Reviewer@2026`
+   - Username: `01099999001` / Password: `<REVIEWER_ACCOUNT_PASSWORD>`
    - Note: "Egyptian phone format 01x. OTP verification is pre-bypassed for these accounts."
 
 ---
@@ -98,8 +98,8 @@ For Android, place the Google Play service account JSON at `secrets/google-play-
 3. Fill **Data safety** form (same doc, Android section)
 4. Complete content rating questionnaire → Everyone
 5. Add reviewer credentials in **App content → App access**:
-   - Phone: `01099999001` / Password: `Reviewer@2026` (customer)
-   - Phone: `01099999002` / Password: `Reviewer@2026` (tasker)
+   - Phone: `01099999001` / Password: `<REVIEWER_ACCOUNT_PASSWORD>` (customer)
+   - Phone: `01099999002` / Password: `<REVIEWER_ACCOUNT_PASSWORD>` (tasker)
 
 ---
 

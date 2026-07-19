@@ -244,8 +244,8 @@ eas submit --platform all --latest --non-interactive
 ### iOS specific
 - **TestFlight internal testing**: Submit first to TestFlight; invite reviewers internally
 - **App Store review**: Set reviewer credentials in App Store Connect:
-  - Phone: `01099999001` / Password: `Reviewer@2026` (customer account)
-  - Phone: `01099999002` / Password: `Reviewer@2026` (tasker account)
+  - Phone: `01099999001` / Password: `<REVIEWER_ACCOUNT_PASSWORD>` (customer account)
+  - Phone: `01099999002` / Password: `<REVIEWER_ACCOUNT_PASSWORD>` (tasker account)
   - Add note: "App uses Egyptian phone numbers (01x format). OTP verification is bypassed for these demo accounts."
 - **Age rating**: 4+ (no objectionable content)
 - **Encryption export compliance**: Answer **No** (no encryption beyond HTTPS/TLS provided by OS)

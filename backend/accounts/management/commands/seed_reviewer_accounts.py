@@ -1,10 +1,14 @@
 """
 Creates demo reviewer accounts for App Store / Play Store review.
-Run once in production after first deploy:
-  python manage.py seed_reviewer_accounts
+Run once in production after first deploy. The password is read from the
+REVIEWER_ACCOUNT_PASSWORD environment variable (never hardcoded):
+  REVIEWER_ACCOUNT_PASSWORD='...' python manage.py seed_reviewer_accounts
+It can also be passed explicitly with --password.
 """
 
-from django.core.management.base import BaseCommand
+import os
+
+from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
 from accounts.models import OTP, User
@@ -15,7 +19,6 @@ class Command(BaseCommand):
     help = "Create demo customer + tasker accounts for app store reviewers"
 
     CUSTOMER_PHONE = "01099999001"
-    PASSWORD = "Reviewer@2026"
 
     TASKERS = [
         ("01099999002", "Demo Plumber", TaskerProfile.Trade.PLUMBING, 100, 500),
@@ -24,15 +27,29 @@ class Command(BaseCommand):
         ("01099999005", "Demo Cleaner", TaskerProfile.Trade.CLEANING, 80, 300),
     ]
 
+    def add_arguments(self, parser):
+        parser.add_argument(
+            "--password",
+            default=os.environ.get("REVIEWER_ACCOUNT_PASSWORD"),
+            help="Password for the demo accounts (defaults to $REVIEWER_ACCOUNT_PASSWORD)",
+        )
+
     @transaction.atomic
     def handle(self, *args, **options):
+        password = options["password"]
+        if not password:
+            raise CommandError(
+                "No password provided. Set REVIEWER_ACCOUNT_PASSWORD or pass --password."
+            )
+        self._password = password
+
         self._create_customer()
         for phone, name, trade, price_min, price_max in self.TASKERS:
             self._create_tasker(phone, name, trade, price_min, price_max)
         self.stdout.write(self.style.SUCCESS("\n✓ Reviewer accounts ready"))
-        self.stdout.write(f"\n  Customer  phone={self.CUSTOMER_PHONE}  password={self.PASSWORD}")
+        self.stdout.write(f"\n  Customer  phone={self.CUSTOMER_PHONE}")
         for phone, name, *_ in self.TASKERS:
-            self.stdout.write(f"  {name:<20} phone={phone}  password={self.PASSWORD}")
+            self.stdout.write(f"  {name:<20} phone={phone}")
         self.stdout.write("")
 
     def _create_customer(self):
@@ -41,7 +58,7 @@ class Command(BaseCommand):
             return
         user = User.objects.create_user(
             phone=self.CUSTOMER_PHONE,
-            password=self.PASSWORD,
+            password=self._password,
             name="Demo Customer",
             role=User.Role.CUSTOMER,
         )
@@ -55,7 +72,7 @@ class Command(BaseCommand):
             return
         user = User.objects.create_user(
             phone=phone,
-            password=self.PASSWORD,
+            password=self._password,
             name=name,
             role=User.Role.TASKER,
         )
